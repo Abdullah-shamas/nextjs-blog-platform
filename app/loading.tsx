@@ -1,7 +1,10 @@
 export default function Loading() {
   return (
-    <div style={{ padding: '40px', textAlign: 'center' }}>
-      <h2> Loading content...</h2>
-    </div>
+    <main className="container">
+      <div className="loading-wrapper">
+        <div className="spinner"></div>
+        <p className="loading-text">Loading blog posts, please wait...</p>
+      </div>
+    </main>
   );
 }

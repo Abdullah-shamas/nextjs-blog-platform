@@ -1,35 +1,81 @@
-import { Metadata } from 'next';
 import Link from 'next/link';
 
-// SEO Metadata (Browser tab & Google search title)
-export const metadata: Metadata = {
-  title: 'Home | My Portfolio',
-  description: 'Welcome to my official developer portfolio website.',
+type Post = {
+  id: number;
+  title: string;
+  body: string;
 };
 
-export default function HomePage() {
-  return (
-    <div>
-      <h1 style={{ marginBottom: '15px' }}>Hi, I am a Web Developer</h1>
-      
-      <p style={{ marginBottom: '20px', fontSize: '18px' }}>
-        Welcome to my portfolio! I build modern, fast, and scalable web applications using Next.js and React.
-      </p>
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const query = (await searchParams)?.q || '';
 
-      <div style={{ marginTop: '30px' }}>
-        <h2 style={{ marginBottom: '10px' }}>Quick Links</h2>
-        <ul>
-          <li style={{ marginBottom: '8px' }}>
-            <Link href="/about">Learn more About Me</Link>
-          </li>
-          <li style={{ marginBottom: '8px' }}>
-            <Link href="/projects">Check out my Projects</Link>
-          </li>
-          <li style={{ marginBottom: '8px' }}>
-            <Link href="/contact">Get in Touch</Link>
-          </li>
-        </ul>
+  const fetchUrl = query
+    ? `https://dummyjson.com/posts/search?q=${query}`
+    : `https://dummyjson.com/posts?limit=10`;
+
+  let posts: Post[] = [];
+
+  try {
+    const response = await fetch(fetchUrl, {
+      cache: 'no-store',
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      posts = data.posts || [];
+    }
+  } catch (error) {
+    console.error('Failed to fetch posts:', error);
+  }
+
+  return (
+    <main className="container">
+      {/* Header */}
+      <div className="header">
+        <h1>My Next.js Blog Platform</h1>
+        <Link href="/create" className="btn-create">
+          + Create Post
+        </Link>
       </div>
-    </div>
+
+      {/* SEARCH FORM */}
+      <form action="/" method="GET" className="search-form">
+        <input
+          type="text"
+          name="q"
+          defaultValue={query}
+          placeholder="Search posts..."
+          className="search-input"
+        />
+        <button type="submit" className="btn-search">
+          Search
+        </button>
+      </form>
+
+      <h2 className="section-title">
+        {query ? `Search Results for "${query}"` : 'Latest Blog Posts'}
+      </h2>
+
+      {/* Posts List */}
+      <div className="posts-list">
+        {posts.length > 0 ? (
+          posts.map((post) => (
+            <div key={post.id} className="post-card">
+              <h3>{post.title}</h3>
+              <p>{post.body}</p>
+              <Link href={`/blog/${post.id}`} className="read-more">
+                Read Full Post →
+              </Link>
+            </div>
+          ))
+        ) : (
+          <p className="no-results">No posts available right now.</p>
+        )}
+      </div>
+    </main>
   );
 }
