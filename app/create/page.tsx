@@ -1,31 +1,14 @@
+'use client';
+
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
+import { useActionState } from 'react';
+import { createPostAction } from '../actions';
 
 export default function CreatePostPage() {
-  
-  async function createPostAction(formData: FormData) {
-    'use server'; 
-
-    const title = formData.get('title') as string;
-    const body = formData.get('body') as string;
-
-    
-    console.log('--- NEW POST SUBMITTED (SERVER ACTION) ---');
-    console.log('Title:', title);
-    console.log('Body:', body);
-    console.log('-----------------------------------------');
-
-    
-    revalidatePath('/');
-
-    
-    redirect('/');
-  }
+  const [state, formAction, isPending] = useActionState(createPostAction, null);
 
   return (
     <main className="container">
-      
       <Link href="/" className="btn-back">
         ← Back to All Posts
       </Link>
@@ -34,33 +17,43 @@ export default function CreatePostPage() {
         <h1 className="form-title">Create a New Post</h1>
 
         
-        <form action={createPostAction} className="post-form">
+        {state?.success === false && state.message && (
+          <div className="alert-error">{state.message}</div>
+        )}
+
+        <form action={formAction} className="post-form">
+          
           <div className="form-group">
             <label htmlFor="title">Post Title</label>
             <input
               type="text"
               id="title"
               name="title"
-              required
-              placeholder="Enter post title..."
+              placeholder="Enter post title (min 5 characters)..."
               className="form-input"
             />
+            {state?.errors?.title && (
+              <span className="error-text">{state.errors.title[0]}</span>
+            )}
           </div>
 
+          
           <div className="form-group">
             <label htmlFor="body">Post Body</label>
             <textarea
               id="body"
               name="body"
-              required
               rows={5}
-              placeholder="Write your post content here..."
+              placeholder="Write your post content (min 15 characters)..."
               className="form-input form-textarea"
             />
+            {state?.errors?.body && (
+              <span className="error-text">{state.errors.body[0]}</span>
+            )}
           </div>
 
-          <button type="submit" className="btn-submit">
-            Publish Post
+          <button type="submit" disabled={isPending} className="btn-submit">
+            {isPending ? 'Publishing...' : 'Publish Post'}
           </button>
         </form>
       </div>

@@ -1,9 +1,17 @@
 import Link from 'next/link';
+import { DataList } from '../components/DataList';
 
 type Post = {
   id: number;
   title: string;
   body: string;
+};
+
+type PostsApiResponse = {
+  posts: Post[];
+  total: number;
+  skip: number;
+  limit: number;
 };
 
 export default async function HomePage({
@@ -14,7 +22,7 @@ export default async function HomePage({
   const query = (await searchParams)?.q || '';
 
   const fetchUrl = query
-    ? `https://dummyjson.com/posts/search?q=${query}`
+    ? `https://dummyjson.com/posts/search?q=${encodeURIComponent(query)}`
     : `https://dummyjson.com/posts?limit=10`;
 
   let posts: Post[] = [];
@@ -25,7 +33,7 @@ export default async function HomePage({
     });
 
     if (response.ok) {
-      const data = await response.json();
+      const data: PostsApiResponse = await response.json();
       posts = data.posts || [];
     }
   } catch (error) {
@@ -34,7 +42,7 @@ export default async function HomePage({
 
   return (
     <main className="container">
-      {/* Header */}
+      
       <div className="header">
         <h1>My Next.js Blog Platform</h1>
         <Link href="/create" className="btn-create">
@@ -42,7 +50,7 @@ export default async function HomePage({
         </Link>
       </div>
 
-      {/* SEARCH FORM */}
+      
       <form action="/" method="GET" className="search-form">
         <input
           type="text"
@@ -60,22 +68,21 @@ export default async function HomePage({
         {query ? `Search Results for "${query}"` : 'Latest Blog Posts'}
       </h2>
 
-      {/* Posts List */}
-      <div className="posts-list">
-        {posts.length > 0 ? (
-          posts.map((post) => (
-            <div key={post.id} className="post-card">
-              <h3>{post.title}</h3>
-              <p>{post.body}</p>
-              <Link href={`/blog/${post.id}`} className="read-more">
-                Read Full Post →
-              </Link>
-            </div>
-          ))
-        ) : (
-          <p className="no-results">No posts available right now.</p>
+      
+      <DataList<Post>
+        items={posts}
+        className="posts-list"
+        emptyMessage="No blog posts available right now."
+        renderItem={(post) => (
+          <div key={post.id} className="post-card">
+            <h3>{post.title}</h3>
+            <p>{post.body}</p>
+            <Link href={`/blog/${post.id}`} className="read-more">
+              Read Full Post →
+            </Link>
+          </div>
         )}
-      </div>
+      />
     </main>
   );
 }
