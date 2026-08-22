@@ -7,6 +7,9 @@ import { createPostAction } from '../actions';
 export default function CreatePostPage() {
   const [state, formAction, isPending] = useActionState(createPostAction, null);
 
+  
+  const errors = state && !state.success ? state.errors : undefined;
+
   return (
     <main className="container">
       <Link href="/" className="btn-back">
@@ -22,7 +25,7 @@ export default function CreatePostPage() {
         )}
 
         <form action={formAction} className="post-form">
-          
+         
           <div className="form-group">
             <label htmlFor="title">Post Title</label>
             <input
@@ -32,8 +35,8 @@ export default function CreatePostPage() {
               placeholder="Enter post title (min 5 characters)..."
               className="form-input"
             />
-            {state?.errors?.title && (
-              <span className="error-text">{state.errors.title[0]}</span>
+            {errors?.title && (
+              <span className="error-text">{errors.title[0]}</span>
             )}
           </div>
 
@@ -47,8 +50,8 @@ export default function CreatePostPage() {
               placeholder="Write your post content (min 15 characters)..."
               className="form-input form-textarea"
             />
-            {state?.errors?.body && (
-              <span className="error-text">{state.errors.body[0]}</span>
+            {errors?.body && (
+              <span className="error-text">{errors.body[0]}</span>
             )}
           </div>
 
